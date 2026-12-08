@@ -1,5 +1,6 @@
 package dev.melix.damagenumbers.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import org.joml.Matrix3x2fStack;
 import dev.melix.damagenumbers.client.config.CustomFontManager;
 import dev.melix.damagenumbers.client.config.CustomFontManager.CustomFont;
@@ -640,7 +641,7 @@ public final class DamageNumbersConfigScreen extends DamageNumbersScreenBase {
             handlePopupClick(mouseX, mouseY, button);
             return true;
         }
-        if (button != 0) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
         if (overTextField(mouseX, mouseY)) {
@@ -668,7 +669,8 @@ public final class DamageNumbersConfigScreen extends DamageNumbersScreenBase {
 
     private void handlePopupClick(double mouseX, double mouseY, int button) {
         int[] bounds = popupBounds();
-        if (button == 0 && inside(mouseX, mouseY, bounds[0], bounds[1], bounds[2], bounds[3])) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT
+                && inside(mouseX, mouseY, bounds[0], bounds[1], bounds[2], bounds[3])) {
             int index = (int) Math.floor((mouseY - bounds[1] - 4 + popupScroll) / POPUP_ROW_HEIGHT);
             if (index >= 0 && index < openSelect.options.size()) {
                 openSelect.apply.accept(index);

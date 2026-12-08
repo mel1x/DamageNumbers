@@ -17,6 +17,8 @@ DamageNumbers is a Fabric mod that displays configurable floating damage values 
 
 ## Requirements
 
+- **Minecraft:** 1.20.1, 1.21.1–1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, or 26.3 (use the matching JAR).
+- **Fabric Loader & Fabric API** for your Minecraft version. The 26.3 build requires Fabric Loader 0.19.5 or newer.
 - **Mod Menu** (for in-game settings entry)
 
 ## Installation
@@ -44,6 +46,15 @@ Build one version with its Gradle task:
 ```powershell
 .\gradlew.bat :versions:mc1_21_11:build
 ```
+
+For Minecraft 26.3:
+
+```powershell
+.\gradlew.bat :versions:mc26_3:build
+```
+
+This produces `versions/mc26_3/build/libs/damage-numbers-1.1+mc26.3.jar`.
+The 26.3 build uses Fabric API 0.162.0+26.3, Mod Menu 21.0.0, and Java 25.
 
 Release JARs are collected in `build/releases/`. Per-version JARs and source archives remain in
 `versions/<version>/build/libs/`.

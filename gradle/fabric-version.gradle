@@ -1,5 +1,6 @@
 version = "${rootProject.property("mod_version")}+mc${minecraftVersion}"
 group = rootProject.property("maven_group")
+def selectedLoaderVersion = project.findProperty("loaderVersion") ?: rootProject.property("loader_version")
 
 base {
     archivesName = "damage-numbers"
@@ -31,7 +32,7 @@ sourceSets {
         String worldRenderSource
         if (minecraftVersion == "1.21.9") {
             worldRenderSource = "src/client-world-gap/java"
-        } else if (minecraftVersion == "26.2") {
+        } else if (["26.2", "26.3", "26.4"].contains(minecraftVersion)) {
             worldRenderSource = "src/client-world-submit/java"
         } else if (["26.1", "26.1.1", "26.1.2"].contains(minecraftVersion)) {
             worldRenderSource = "src/client-world-26/java"
@@ -42,18 +43,25 @@ sourceSets {
         }
         String guiSource
         String buttonSource = null
-        String fontRenderSource = ["1.21.11", "26.1", "26.1.1", "26.1.2", "26.2"].contains(minecraftVersion)
+        String fontRenderSource = ["1.21.11", "26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4"].contains(minecraftVersion)
                 ? "src/client-font-modern/java"
                 : "src/client-font-legacy/java"
+        if (minecraftVersion == "26.3") {
+            fontRenderSource = "src/client-font-26_3/java"
+        } else if (minecraftVersion == "26.4") {
+            fontRenderSource = "src/client-font-26_4/java"
+        }
         String scrollSource
         if (minecraftVersion == "1.20.1") {
             scrollSource = "src/client-gui-scroll-1_20/java"
-        } else if (["1.21.9", "1.21.10", "1.21.11", "26.1", "26.1.1", "26.1.2", "26.2"].contains(minecraftVersion)) {
+        } else if (["1.21.9", "1.21.10", "1.21.11", "26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4"].contains(minecraftVersion)) {
             scrollSource = "src/client-gui-scroll-new/java"
         } else {
             scrollSource = "src/client-gui-scroll-modern/java"
         }
-        if (["26.1", "26.1.1", "26.1.2", "26.2"].contains(minecraftVersion)) {
+        if (minecraftVersion == "26.4") {
+            guiSource = "src/client-gui-26_4/java"
+        } else if (["26.1", "26.1.1", "26.1.2", "26.2", "26.3"].contains(minecraftVersion)) {
             guiSource = "src/client-gui-26/java"
         } else if (["1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]
                 .contains(minecraftVersion)) {
@@ -66,7 +74,7 @@ sourceSets {
         }
         List clientJavaSources = [
                 rootProject.file("src/client/java"),
-                rootProject.file(minecraftVersion == "26.2"
+                rootProject.file(["26.2", "26.3", "26.4"].contains(minecraftVersion)
                         ? "src/client-render-submit/java"
                         : "src/client-render-buffered/java"),
                 rootProject.file(minecraftVersion == "1.20.1"
@@ -77,11 +85,14 @@ sourceSets {
                 rootProject.file(fontRenderSource),
                 rootProject.file(scrollSource)
         ]
+        clientJavaSources.add(rootProject.file(["26.3", "26.4"].contains(minecraftVersion)
+                ? "src/client-font-picker-sdl/java"
+                : "src/client-font-picker-legacy/java"))
         if (buttonSource != null) {
             clientJavaSources.add(rootProject.file(buttonSource))
         }
-        if (["26.1", "26.1.1", "26.1.2", "26.2"].contains(minecraftVersion)) {
-            clientJavaSources.add(rootProject.file(minecraftVersion == "26.2"
+        if (["26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4"].contains(minecraftVersion)) {
+            clientJavaSources.add(rootProject.file(["26.2", "26.3", "26.4"].contains(minecraftVersion)
                     ? "src/client-gui-navigation-26_2/java"
                     : "src/client-gui-navigation-26_1/java"))
         }
@@ -106,7 +117,7 @@ dependencies {
     }
 
     String modConfiguration = usesOfficialNames ? "implementation" : "modImplementation"
-    add(modConfiguration, "net.fabricmc:fabric-loader:${rootProject.property("loader_version")}")
+    add(modConfiguration, "net.fabricmc:fabric-loader:${selectedLoaderVersion}")
     add(modConfiguration, "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}")
 
     Map<String, String> modMenuVersions = [
@@ -125,7 +136,9 @@ dependencies {
             "26.1"    : "18.0.0",
             "26.1.1"  : "18.0.0",
             "26.1.2"  : "18.0.0",
-            "26.2"    : "20.0.1"
+            "26.2"    : "20.0.1",
+            "26.3"    : "21.0.0",
+            "26.4"    : "22.0.0-beta.2"
     ]
     String modMenuCompileConfiguration = usesOfficialNames ? "compileOnly" : "modCompileOnly"
     add(modMenuCompileConfiguration, "com.terraformersmc:modmenu:${modMenuVersions[minecraftVersion]}")
@@ -136,14 +149,14 @@ dependencies {
 processResources {
     inputs.property("version", project.version)
     inputs.property("minecraft_dependency", minecraftDependency)
-    inputs.property("loader_version", rootProject.property("loader_version"))
+    inputs.property("loader_version", selectedLoaderVersion)
     inputs.property("java_dependency", javaRelease)
 
     filesMatching("fabric.mod.json") {
         expand(
                 "version": project.version,
                 "minecraft_dependency": minecraftDependency,
-                "loader_version": rootProject.property("loader_version"),
+                "loader_version": selectedLoaderVersion,
                 "java_dependency": javaRelease
         )
     }

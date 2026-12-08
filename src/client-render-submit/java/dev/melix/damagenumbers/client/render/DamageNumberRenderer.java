@@ -11,6 +11,7 @@ import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 import java.util.List;
@@ -51,7 +52,7 @@ final class DamageNumberRenderer {
         matrices.pushPose();
         matrices.translate(position.x - cameraPosition.x, position.y - cameraPosition.y,
                 position.z - cameraPosition.z);
-        matrices.mulPose(camera.rotation());
+        matrices.mulPose(new Matrix4f().rotation(camera.rotation()));
         float worldScale = style.scale() * number.scaleMultiplier();
         matrices.scale(worldScale, -worldScale, worldScale);
 
@@ -199,8 +200,8 @@ final class DamageNumberRenderer {
         matrices.pushPose();
         matrices.translate(anchorX, anchorY + transform.offsetY(), 0.0F);
         if (transform.rotationDegrees() != 0.0F) {
-            matrices.mulPose(new Quaternionf()
-                    .rotationZ((float) Math.toRadians(transform.rotationDegrees())));
+            matrices.mulPose(new Matrix4f().rotation(new Quaternionf()
+                    .rotationZ((float) Math.toRadians(transform.rotationDegrees()))));
         }
         matrices.scale(transform.scaleX(), transform.scaleY(), 1.0F);
         matrices.translate(-anchorX, -anchorY, 0.0F);

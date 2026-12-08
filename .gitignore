@@ -1,4 +1,7 @@
 .gradle/
+.env
+.env.*
+!.env.example
 .idea/
 build/
 out/

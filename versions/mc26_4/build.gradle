@@ -1,0 +1,8 @@
+plugins { id "net.fabricmc.fabric-loom" }
+ext.minecraftVersion = "26.4"
+ext.minecraftDependency = "26.4"
+ext.fabricApiVersion = "0.169.2+26.4"
+ext.loaderVersion = "0.20.1"
+ext.javaRelease = 25
+ext.usesOfficialNames = true
+apply from: rootProject.file("gradle/fabric-version.gradle")

@@ -10,9 +10,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.repository.PackRepository;
-import org.lwjgl.PointerBuffer;
-import org.lwjgl.system.MemoryStack;
-import org.lwjgl.util.tinyfd.TinyFileDialogs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -81,29 +78,22 @@ public final class CustomFontManager {
     }
 
     public static void openImportDialog(Minecraft minecraft, Consumer<CustomFont> onImported) {
-        Thread picker = new Thread(() -> {
-            String selected;
-            try (MemoryStack stack = MemoryStack.stackPush()) {
-                PointerBuffer filters = stack.mallocPointer(2);
-                filters.put(stack.UTF8("*.ttf"));
-                filters.put(stack.UTF8("*.otf"));
-                filters.flip();
-                selected = TinyFileDialogs.tinyfd_openFileDialog(
-                        "Add custom font", "", filters, "TTF / OTF fonts", false);
-            }
+        FontFilePicker.open(minecraft, selected -> {
             if (selected == null) {
                 return;
             }
-            try {
-                CustomFont imported = importFont(Path.of(selected));
-                minecraft.execute(() -> enablePack(minecraft, true,
-                        () -> onImported.accept(imported)));
-            } catch (Exception exception) {
-                LOGGER.warn("Could not import custom font {}", selected, exception);
-            }
-        }, "DamageNumbers font picker");
-        picker.setDaemon(true);
-        picker.start();
+            Thread importer = new Thread(() -> {
+                try {
+                    CustomFont imported = importFont(Path.of(selected));
+                    minecraft.execute(() -> enablePack(minecraft, true,
+                            () -> onImported.accept(imported)));
+                } catch (Exception exception) {
+                    LOGGER.warn("Could not import custom font {}", selected, exception);
+                }
+            }, "DamageNumbers font importer");
+            importer.setDaemon(true);
+            importer.start();
+        });
     }
 
     public static synchronized void deleteFont(Minecraft minecraft, String fontId, Runnable onDeleted) {
@@ -190,9 +180,11 @@ public final class CustomFontManager {
                 {
                   "pack": {
                     "pack_format": 15,
+                    "min_format": 15,
+                    "max_format": 999,
                     "supported_formats": {
                       "min_inclusive": 15,
-                      "max_inclusive": 999
+                      "max_inclusive": 64
                     },
                     "description": "DamageNumbers custom fonts"
                   }
@@ -218,6 +210,8 @@ public final class CustomFontManager {
 
     private static void enablePack(Minecraft minecraft, boolean reload, Runnable afterReload) {
         try {
+            // Migrate packs created before Minecraft introduced min_format/max_format.
+            ensurePackStructure();
             PackRepository repository = minecraft.getResourcePackRepository();
             repository.reload();
             String packId = repository.getAvailableIds().stream()
